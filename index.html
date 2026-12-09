@@ -845,25 +845,33 @@ async function makePDF(){
   }
   const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});let firstPage=true;
   const addPage=c=>{if(!firstPage)pdf.addPage();firstPage=false;pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',0,0,210,297)};
-  /* 先に全ページの切れ目を決めて、総ページ数を出す */
+  /* 先に全ページの切れ目を決めて、総ページ数を出す（2ページ以上になるなら、1ページ目のページ番号の場所を先に空けてから測る） */
+  if(sheets.length>1||sh.scrollHeight>A4+2){const hh=sh.querySelector('.sh-h');if(hh)hh.classList.add('haspg')}
   const plans=sheets.map(one=>{
     const H=one.scrollHeight,fits=H<=A4+2,top=one.getBoundingClientRect().top;
-    const cuts=[...one.querySelectorAll('.sh-row,.sh-catch,.sh-t tr')].map(e=>e.getBoundingClientRect().top-top-6).filter(y=>y>0);cuts.push(H);
+    /* 切れ目にしてよいのは「段」の頭と、1列だけの段にある表の行（見出し行と1行目は除く） */
+    const safe=[...one.querySelectorAll('.sh-row,.sh-catch')].map(e=>[e,6]);
+    one.querySelectorAll('.sh-row').forEach(row=>{if(getComputedStyle(row).gridTemplateColumns.trim().split(/\s+/).length!==1)return;
+      row.querySelectorAll('.sh-t tbody tr, .sh-t > tr').forEach(tr=>{if(tr.parentElement.tagName!=='THEAD'&&tr.previousElementSibling)safe.push([tr,1])});
+      row.querySelectorAll('.sh-t tfoot tr').forEach(tr=>safe.push([tr,1]))});
+    const cuts=[...new Set(safe.map(([e,o])=>Math.round(e.getBoundingClientRect().top-top-o)))].filter(y=>y>0).sort((a,b)=>a-b);cuts.push(H);
     const parts=[];let s=0,first=true;
     while(s<H-1){const pad=first?0:36,lim=s+A4-pad-24;if(!first&&H-s<70)break;let e=fits?H:(cuts.filter(y=>y>s+40&&y<=lim).pop()||Math.min(lim,H));if(H-e<70&&H-s<=A4-pad)e=H;
       parts.push({s,h:Math.min(e-s,A4),pad,first});s=e;first=false}
     return {one,parts};
   });
   const N=plans.reduce((t,p)=>t+p.parts.length,0);let no=0;
+  if(N<=1)sh.querySelector('.sh-h')?.classList.remove('haspg');
   if(N>1)plans.forEach((p,i)=>{const pg=no+1;no+=p.parts.length;
-    if(i===0){const h=p.one.querySelector('.sh-h');if(h){h.classList.add('haspg');h.insertAdjacentHTML('beforeend',`<span class="sh-cont sh-pg1">${pg} / ${N}</span>`)}}
+    if(i===0){const h=p.one.querySelector('.sh-h');if(h){h.insertAdjacentHTML('beforeend',`<span class="sh-cont sh-pg1">${pg} / ${N}</span>`)}}
     else{const c=p.one.querySelector('.sh-cont');if(c)c.textContent=`${pg} / ${N}`}});
   no=0;
   for(const {one,parts} of plans){
-    const cv=await html2canvas(one,{scale:S,backgroundColor:'#ffffff',logging:false});
+    const H1=one.scrollHeight,SS=Math.max(1,Math.min(S,Math.sqrt(15e6/(794*H1))));   /* 縦に長すぎる紙はブラウザの上限を超えないよう解像度を下げる */
+    const cv=await html2canvas(one,{scale:SS,backgroundColor:'#ffffff',logging:false,windowHeight:Math.max(innerHeight,H1)});
     for(const pt of parts){no++;
       const pc=document.createElement('canvas');pc.width=794*S;pc.height=A4*S;const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pc.width,pc.height);
-      g.drawImage(cv,0,pt.s*S,794*S,pt.h*S,0,pt.pad*S,794*S,pt.h*S);
+      g.drawImage(cv,0,pt.s*SS,794*SS,pt.h*SS,0,pt.pad*S,794*S,pt.h*S);
       if(!pt.first&&N>1){g.fillStyle='#141414';g.font=`900 ${16*S}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`;g.textAlign='right';g.textBaseline='middle';g.fillText(`${no} / ${N}`,(794-32)*S,18*S)}
       addPage(pc)}
   }

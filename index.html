@@ -84,7 +84,12 @@ h1 span{background:var(--paper);padding:0 .15em;box-decoration-break:clone;-webk
 .exp.smp{margin-top:-2px;align-items:center}
 .relchk{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer;min-height:34px}
 .relchk input{width:18px;height:18px;accent-color:var(--red)}
-@media not all and (hover:hover) and (pointer:fine) and (min-width:768px){.relchk{display:none}}
+.relstar{position:relative;display:flex;align-items:center}
+.starb{border:0;background:none;font-size:17px;line-height:1;cursor:pointer;padding:6px;border-radius:99px;min-height:34px}
+.starb:hover,.starb[aria-expanded=true]{background:color-mix(in srgb,currentColor 10%,transparent)}
+.reltip{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:300px;background:#fff;color:#141414;border:2px solid #141414;border-radius:12px;box-shadow:0 5px 0 #141414;padding:12px 14px;font-size:13px;font-weight:700;line-height:1.7;text-align:left}
+.reltip::before{content:"";position:absolute;right:12px;top:-8px;width:12px;height:12px;background:#fff;border-left:2px solid #141414;border-top:2px solid #141414;transform:rotate(45deg)}
+@media not all and (hover:hover) and (pointer:fine) and (min-width:768px){.relchk,.relstar{display:none}}
 .exp.smp .btn{flex:0 1 auto;height:34px;padding:0 12px;font-size:13px;font-weight:500;border-width:1.5px}
 .exp.smp .btn::before{content:"";display:inline-block;width:9px;height:12px;border:1.5px solid currentColor;border-radius:1px;margin-right:6px;vertical-align:-1px}
 .exp.bk .btn{height:40px;font-size:14px;border-width:1.5px;border-style:dashed}
@@ -109,7 +114,7 @@ h1 span{background:var(--paper);padding:0 .15em;box-decoration-break:clone;-webk
     <button class="btn" id="dupP">複製</button>
     <button class="btn warn" id="delP">削除</button>
     <div class="exp"><button class="btn pri" id="pdfP">PDFで保存</button><button class="btn" id="txtP">テキストで保存</button><button class="btn" id="expP">コピー用に表示</button></div>
-    <div class="exp smp"><button class="btn" data-smp="kikaku">企画型出力見本</button><button class="btn" data-smp="chara">キャラ型出力見本</button><label class="relchk"><input type="checkbox" id="relInc"> 相関図をPDF出力に含める</label></div>
+    <div class="exp smp"><button class="btn" data-smp="kikaku">企画型出力見本</button><button class="btn" data-smp="chara">キャラ型出力見本</button><label class="relchk"><input type="checkbox" id="relInc"> 相関図をPDF出力に含める</label><span class="relstar"><button type="button" class="starb" id="relStar" aria-expanded="false" aria-controls="relTip" aria-label="相関図込みで出力するときの注意">⭐</button><span class="reltip" id="relTip" role="tooltip" hidden>相関図込みで企画書を出力したい場合、記入済みの【企画型】か【キャラ型】のタブを開いた状態でチェックボックスを選択し、PDFで保存ボタンを押してください。</span></span></div>
     <div class="exp bk"><button class="btn" id="bkP">バックアップ</button><button class="btn" id="rsP">復元</button><input type="file" id="rsF" accept=".json,application/json" hidden></div>
     <div class="stat" id="stat">このブラウザに自動保存しています</div>
   </div>
@@ -351,8 +356,9 @@ main{max-width:860px;margin:auto;padding:24px max(4vw,16px) 24px}
 .sh-cc{border:1.5px solid var(--pk);min-width:0;display:flex;flex-direction:column}
 .sh-cch{padding:8px 10px 6px;border-bottom:1.5px solid var(--pk)}
 .sh-cch.hero{background:var(--phero)}
-.sh-cn{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:900;font-size:17px;line-height:1.2;margin-top:2px}
-.sh-ck{font-size:.92em;color:#555}
+.sh-cnl{display:flex;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;align-items:baseline;column-gap:10px;row-gap:0;margin-top:2px}
+.sh-cn,.sh-ca{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:900;font-size:17px;line-height:1.25}
+.sh-ck{font-size:12px;color:#555;letter-spacing:.04em}
 .sh-cc .sh-t th{width:66px}
 .sh-cd{padding:6px 10px 8px;border-top:1px solid var(--pk);white-space:pre-wrap;overflow-wrap:anywhere;flex:1;min-height:84px}
 .sh-cd::before{content:"詳細";display:block;font-size:.85em;font-weight:700;color:#777;margin-bottom:2px}
@@ -468,7 +474,7 @@ main{max-width:860px;margin:auto;padding:24px max(4vw,16px) 24px}
    <ul><li>最初は1〜5話。<kbd>＋話を追加</kbd> で最大6話まで増やせます。</li>
    <li>各話の欄には<b>その話で消化する課題や展開</b>を100字以内で簡潔に。タイトルではなく「何が起きるか」を書くのがコツです。</li>
    <li>右（スマホでは下）にページ数を入れると、<b>合計が自動で計算</b>されます。</li>
-   <li>上で<b>「読切」を選ぶと「台割構成」に切り替わります</b>。第1部〜第4部に各100字以内で展開を書き、ページ数の合計が出ます。</li></ul></div>
+   <li>上で<b>「読切」を選ぶと「台割構成」に切り替わります</b>。第1部〜第4部に各300字以内で展開を書き、ページ数の合計が出ます。</li></ul></div>
    <figure class="shot"><img src="howto/7-eps.jpg" alt="各話の入力欄とページ数の合計表示" loading="lazy"><figcaption>全6話・合計ページ数の例</figcaption></figure></section>
 
   <section class="st wide" id="hw7"><div><h3><i>7</i>保存と書き出し</h3>
@@ -616,7 +622,7 @@ function cMobs(){
 }
 function cParts(){
   const a=K().c.parts;
-  return a.map((e,i)=>`<div class="ep pt"><span class="epn">第${i+1}部</span>${txt('c.parts.'+i+'.t',100,i===0?'例：主人公と相棒の出会い。事件が起き、二人で動き出すまで':'このパートで描く展開',3)}<label class="pg"><input type="number" inputmode="numeric" min="0" max="999" data-p="c.parts.${i}.p" value="${esc(e.p)}" aria-label="第${i+1}部のページ数"><span>P</span></label><span class="xs"></span></div>`).join('')
+  return a.map((e,i)=>`<div class="ep pt"><span class="epn">第${i+1}部</span>${txt('c.parts.'+i+'.t',300,i===0?'例：主人公と相棒の出会い。事件が起き、二人で動き出すまで':'このパートで描く展開',3)}<label class="pg"><input type="number" inputmode="numeric" min="0" max="999" data-p="c.parts.${i}.p" value="${esc(e.p)}" aria-label="第${i+1}部のページ数"><span>P</span></label><span class="xs"></span></div>`).join('')
   +`<div class="sum" id="ptsum">${ptSum()}</div>`;
 }
 function ptSum(){const pg=K().c.parts.map(x=>parseInt(x.p)||0);return `<div class="tot"><span>全${pg.length}部 合計</span><b>${pg.reduce((s,v)=>s+v,0)}P</b></div>`}
@@ -666,7 +672,7 @@ function render(){
   +sec('テーマ・ジャンル','',
      `<div class="grid2"><div><span class="lab">大テーマ<span class="hint" style="font-weight:400"> 完結まで貫く</span></span>${inp('big',8,'例：赦し')}</div>
       <div><span class="lab">小テーマ<span class="hint" style="font-weight:400"> 飽きさせない仕掛け</span></span>${inp('small',8,'例：師弟の継承')}</div></div>
-      <span class="lab">ジャンル</span><div class="row li"><span class="num">1</span><div class="f" style="margin-top:0"><select class="sel" data-p="genreCat" aria-label="ジャンル1（分類）"><option value="">分類を選ぶ</option>${GEN.map(g=>`<option${k.genreCat===g?' selected':''}>${g}</option>`).join('')}</select></div></div>${list('genres',2,5,['例：グルメ','例：異世界'],'ジャンル',1)}`)
+      <span class="lab">ジャンル</span><div class="row li"><span class="num">1</span><div class="f" style="margin-top:0"><select class="sel" data-p="genreCat" aria-label="ジャンル1（分類）"><option value="">分類を選ぶ</option>${GEN.map(g=>`<option${k.genreCat===g?' selected':''}>${g}</option>`).join('')}</select></div></div>${list('genres',2,10,['例：グルメ','例：異世界'],'ジャンル',1)}`)
   +sec('キャラクター','いちばん上のキャラが主人公になります',chars())
   +sec('あらすじ','1話目のプロットの雰囲気で、簡潔に',txt('synopsis',400,'',8))
   ;
@@ -819,7 +825,7 @@ function sheetK(){
 }
 function sheetC(){
   const k=K(),c=k.c,n=c.chars.length;
-  const card=x=>`<div class="sh-cc"><div class="sh-cch${x.tags.includes('主人公')?' hero':''}">${x.tags.map(t=>`<span class="sh-role">${esc(t)}</span>`).join('')}<div class="sh-cn">${V(x.name)}</div><div class="sh-ck">${esc(x.kana)}${x.kana.trim()&&x.age.trim()?'　':''}${age(x.age)}</div></div>
+  const card=x=>`<div class="sh-cc"><div class="sh-cch${x.tags.includes('主人公')?' hero':''}">${x.tags.map(t=>`<span class="sh-role">${esc(t)}</span>`).join('')}<div class="sh-cnl"><span class="sh-cn">${V(x.name)}</span>${x.kana.trim()?`<span class="sh-ck">${esc(x.kana)}</span>`:''}${x.age.trim()?`<span class="sh-ca">（${esc(x.age.trim().replace(/\s*[才歳]$/,''))}）</span>`:''}</div></div>
     <table class="sh-t"><tr><th style="border-top:0">容姿</th><td style="border-top:0">${J(x.look,'、')}</td></tr><tr><th>性格</th><td>${J(x.pers,'、')}</td></tr></table><table class="sh-t sh-3"><tr><td><small>一人称</small>${J(x.fp,'、')}</td><td><small>二人称</small>${J(x.sp,'、')}</td><td><small>呼び方</small>${J(x.call,'、')}</td></tr></table>
     <div class="sh-cd">${V(x.detail)}</div></div>`;
   const pg=c.eps.map(e=>parseInt(e.p)||0),sm=a=>a.reduce((s,v)=>s+v,0),m=pg.length,u=(m===10||m===15)?5:(m===12||m===18)?6:0;
@@ -868,9 +874,13 @@ async function makePDF(){
   };
   /* 相関図を付ける場合は、最後の項目として足しておく */
   const body0=sh.querySelector('.sh-body');
+  /* キャラ名・よみがな・年齢は1行に収める（入りきらないときは少しずつ小さくする） */
+  sh.querySelectorAll('.sh-cnl').forEach(l=>{const n=l.querySelectorAll('.sh-cn,.sh-ca'),k=l.querySelector('.sh-ck');let f=17;
+    while(l.scrollWidth>l.clientWidth+.5&&f>11){f-=.5;n.forEach(e=>e.style.fontSize=f+'px');if(k)k.style.fontSize=Math.max(8.5,f*.7)+'px';l.style.columnGap=Math.max(5,f*.55)+'px'}});
   if($('relInc')?.checked&&isPC()&&relMade()){
     const img=await relImage();body0.insertAdjacentHTML('beforeend',relBlock(img));
-    try{await body0.lastElementChild.querySelector('img').decode()}catch(e){}
+    const im0=body0.lastElementChild.querySelector('img');try{await im0.decode()}catch(e){}
+    if(im0.offsetHeight>620)im0.style.width=Math.floor(im0.offsetWidth*620/im0.offsetHeight)+'px';
   }
   /* 1枚に収まらないときは、項目のまとまりを上から順に詰めていく。
      そのページに入りきる項目は分けずに置き、入りきらない項目は丸ごと次のページへ送る。
@@ -883,6 +893,11 @@ async function makePDF(){
       let body=cur.querySelector('.sh-body');const big=cur.scrollHeight>A4+2,before=big?planSheet(cur).length:1;body.appendChild(b);
       /* 1ページより大きい項目のあとでも、最後のページの空きに入るならそのまま続けて置く */
       if(big&&planSheet(cur).length===before)continue;
+      /* 相関図があと少し（高さの3割以内）はみ出すだけなら、縮めて同じページに収める */
+      if(!big&&b.classList.contains('relpdf')&&cur.scrollHeight>A4+2&&body.children.length>1){
+        const im=b.querySelector('img'),h=im.offsetHeight,w=im.offsetWidth,nh=h-(cur.scrollHeight-A4)-4;
+        if(nh>=h*.7&&nh>=180)im.style.width=Math.floor(w*nh/h)+'px';
+      }
       if(cur.scrollHeight>A4+2&&body.children.length>1){
         b.remove();b.classList.remove('grow');
         cur=mk(hd2()+`<div class="sh-body"></div>`+foot(ttl));fitH2(cur);
@@ -1211,11 +1226,15 @@ function sheetR(img){
   return head('相関図',t,'','',k,'')+`<div class="sh-body"><div class="sh-row" style="grid-template-columns:minmax(0,1fr)"><div class="sh-b"><div class="sh-l">キャラクター相関図</div><div class="sh-c np"><img src="${img}" style="display:block;width:100%;height:auto;max-height:860px;object-fit:contain"></div></div></div></div>`+foot(t);
 }
 /* ---- 相関図をPDFに含める ---- */
+{const sb=$('relStar'),tp=$('relTip'),show=v=>{tp.hidden=!v;sb.setAttribute('aria-expanded',v)};
+  sb.addEventListener('click',e=>{e.stopPropagation();show(tp.hidden)});
+  document.addEventListener('click',e=>{if(!tp.hidden&&!tp.contains(e.target))show(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tp.hidden){show(false);sb.focus()}});}
 try{$('relInc').checked=localStorage.getItem(LS+'.relinc')==='1'}catch(e){}
 $('relInc').addEventListener('change',e=>{try{localStorage.setItem(LS+'.relinc',e.target.checked?'1':'0')}catch(_){}stat(e.target.checked?'企画書のPDFに相関図を含めます（相関図を作ってある場合）':'企画書のPDFに相関図を含めません')});
 function relMade(){const R=K().rel;return !!(R.edges.length||R.groups.length||R.extra.length||Object.values(R.sub).some(Boolean)||R.moved)}
 function relBlock(img){
-  return `<div class="sh-row relpdf" style="grid-template-columns:minmax(0,1fr)">${box('キャラクター相関図',`<img src="${img}" style="display:block;width:100%;height:auto;max-height:620px;object-fit:contain">`,1)}</div>`;
+  return `<div class="sh-row relpdf" style="grid-template-columns:minmax(0,1fr)">${box('キャラクター相関図',`<img src="${img}" style="display:block;width:100%;height:auto;margin:0 auto">`,1)}</div>`;
 }
 /* ---- 相関図のみPDF ---- */
 $('relPdf').addEventListener('click',()=>{if(!dl){stat('この画面ではファイルを保存できません');return}if(curTab!=='rel')tab('rel');$('pdfP').click()});

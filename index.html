@@ -411,6 +411,11 @@ main{max-width:860px;margin:auto;padding:24px max(4vw,16px) 24px}
 .st{background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:20px clamp(14px,3vw,24px);margin-bottom:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:start;scroll-margin-top:84px}
 .st.wide{grid-template-columns:minmax(0,1fr)}
 @media(max-width:680px){.st{grid-template-columns:minmax(0,1fr)}}
+/* 本文が画像の下まで回り込んで、横幅いっぱいを使う */
+.st.flow{display:flow-root}
+.st.flow>.shot{float:right;width:300px;margin:0 0 14px 20px}
+.st.flow ul{overflow:visible}
+@media(max-width:680px){.st.flow{display:flex;flex-direction:column;gap:20px}.st.flow>.shot{float:none;width:auto;margin:0;order:2}}
 .st h3{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:900;font-size:21px;line-height:1.3;margin:0 0 10px;display:flex;gap:10px;align-items:flex-start}
 .st h3 i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}
 .st p{margin:0 0 10px}
@@ -423,8 +428,10 @@ main{max-width:860px;margin:auto;padding:24px max(4vw,16px) 24px}
 .shot{margin:0}
 .shot img{display:block;width:100%;height:auto;border:2px solid var(--ink);border-radius:10px;box-shadow:0 4px 0 var(--ink);background:#fff}
 .shot figcaption{font-size:13px;color:var(--sub);margin-top:8px}
-.faq dt{font-weight:700;margin-top:12px}
-.faq dd{margin:4px 0 0}
+.faq dt{font-weight:700;margin-top:14px;padding-left:1.25em;text-indent:-1.25em}
+.faq dt::before{content:"●";color:var(--red);display:inline-block;width:1.25em;text-indent:0;font-size:1em}
+.faq dd{padding-left:1.25em}
+.faq dd{margin:4px 0 0;overflow-wrap:anywhere}
 .hwback{display:block;margin:28px auto 0}
 </style>
 <div class="hw" id="howto" role="dialog" aria-modal="true" aria-labelledby="hwT" hidden>
@@ -442,13 +449,12 @@ main{max-width:860px;margin:auto;padding:24px max(4vw,16px) 24px}
    <li>左のプルダウンで、保存してある企画書を切り替えます。名前はタイトル案から自動でつきます。</li></ul></div>
    <figure class="shot"><img src="howto/1-bar.jpg" alt="道具帯：企画書のプルダウン、新規・複製・削除、PDF・テキスト保存のボタン" loading="lazy"><figcaption>道具帯。右上の「？」でいつでもこのガイドを開けます</figcaption></figure></section>
 
-  <section class="st" id="hw2"><div><h3><i>2</i>「企画型」「キャラ型」「相関図」を選ぶ</h3>
+  <section class="st flow" id="hw2"><figure class="shot"><img src="howto/2-tabs.jpg" alt="企画型とキャラ型のタブ" loading="lazy"><figcaption>黒くなっているタブが表示中の型です</figcaption></figure><div><h3><i>2</i>「企画型」「キャラ型」「相関図」を選ぶ</h3>
    <p>タブで2つのフォーマットを切り替えます。同じ企画書の中に両方書いておけます。</p>
    <ul><li><b>企画型</b>…フックのある企画概要、ウリ、想定読者、5W1H、テーマなど、編集部への売り込み向け。</li>
    <li><b>キャラ型</b>…キャラクターの容姿・性格・呼び方、舞台、各話の展開とページ数など、キャラで勝負する企画向け。</li>
    <li><b>相関図</b>（PC版のみ）…入力したキャラクターの名前が箱になって並びます（主人公は真ん中、モブは点線の箱）。箱はドラッグで動かせて、2人つづけてタップすると線でつながります（同じ2人の間は向きごとに1本、計2本まで）。「＋人物を追加」で企画書にない人物を5人まで置けます（名前・説明は各10字）。モブの箱を選ぶと肩書きを書き換えられます。何もないところをドラッグすると、「同級生」などの名前（10字）を付けた囲みでグループを作れます。線をタップすると矢印の向き（→・←・↔・線・点線）・色（黒・赤・青の3色）・太さ・10字までのメモを設定できます。</li>
-   <li>作家情報・想定レーベル・連載／読切は<b>両方のタブで共通</b>です。片方で書けばもう片方にも入ります。</li></ul></div>
-   <figure class="shot"><img src="howto/2-tabs.jpg" alt="企画型とキャラ型のタブ" loading="lazy"><figcaption>黒くなっているタブが表示中の型です</figcaption></figure></section>
+   <li>作家情報・想定レーベル・連載／読切は<b>両方のタブで共通</b>です。片方で書けばもう片方にも入ります。</li></ul></div></section>
 
   <section class="st" id="hw3"><div><h3><i>3</i>入力のしかた</h3>
    <ul><li>各欄の右下（右端）の数字は<b>いまの文字数／上限</b>です。上限に届くと赤くなり、それ以上は入りません。</li>
@@ -490,9 +496,17 @@ main{max-width:860px;margin:auto;padding:24px max(4vw,16px) 24px}
 
   <section class="st wide" id="hw8"><div><h3><i>8</i>よくある質問</h3>
    <dl class="faq"><dt>書いた内容はどこに保存されますか？</dt><dd>いま使っているブラウザの中にだけ保存され、どこにも送信されません。そのため、別の端末や別のブラウザでは続きを開けません。ブラウザの「閲覧データの削除」やシークレットモードでは消えてしまうので、ときどき「バックアップ」でファイルに保存しておき、別の端末やブラウザでは「復元」で読み込んでください。</dd>
+   <dt>書いた内容が開発に勝手に送信されますか？</dt><dd>ユーザー個人のブラウザ中にのみ保存されるため、開発側にデータが転送されることはありません。ご安心ください。</dd>
+   <dt>書いた内容がAI学習に使われることはありますか？</dt><dd>これは企画書のテンプレートをまとめ、出力するためだけのフォームになるため、AI学習をするシステムは一切組み込まれていません。ご安心ください。<br>お名前やメールアドレスも収集はされず、出力時の記名目的のみですので、不要な方は空欄でも問題ありません。</dd>
+   <dt>これってAI生成で企画書をつくれるというアプリですか？</dt><dd>いいえ、ただの入力フォームです。<br>企画案を考えるのも、入力するのも全てユーザーご自身で行うものになりますので、AI生成の機能は一切ありません。<br>内容の添削も校正も誤字脱字チェックの機能もありませんので、ご自身でチェックしてください。</dd>
    <dt>PDFの文字が選択できません。</dt><dd>PDFは画面を画像にして作っているため、文字の選択や検索はできません。文字が必要なときは「テキストで保存」をお使いください。</dd>
    <dt>保存したファイルはどこにありますか？</dt><dd>保存したファイルは、ブラウザの「ダウンロード」フォルダに入ります。スマホでは画面下や上部のダウンロード通知から開けます。うまくいかないときは「コピー用に表示」でテキストをコピーしてください。</dd>
-   <dt>消した企画書は戻せますか？</dt><dd>削除した企画書そのものは戻せませんが、その前に「バックアップ」を取っていれば「復元」で読み込み直せます。こまめにバックアップしておくと安心です。</dd></dl></div></section>
+   <dt>消した企画書は戻せますか？</dt><dd>削除した企画書そのものは戻せませんが、その前に「バックアップ」を取っていれば「復元」で読み込み直せます。こまめにバックアップしておくと安心です。</dd>   <dt>携帯やタブレットで入力していた内容の続きをPCで書きたい。</dt><dd>記入した端末で「バックアップ」からデータを保存し、PCに転送して、PC版のブラウザで「復元」すると続きを書くことができます。<br>（PCで書いていた続きを別の端末に持っていく場合も同様です）</dd>
+   <dt>このアプリを使って出力したデータやPDFを、そのまま編集部や出版社に提出してもいいの？</dt><dd>開発側としては問題ありません。自己責任で、便利ツールとしてどうぞ自由にお使いください。</dd>
+   <dt>このアプリを使って出力したPDFデータを、そのまま同人誌や商業作品に収録してもいい？（紙・電子含む）</dt><dd>商業誌の場合は、まず出版社（編集部）に許可を取ってください。<br>許可がある上で収録する場合は、同人誌・商業誌の中に<b>【漫画原案企画書：https://hisamatsu150ml.github.io/GANBARE_plotter/】</b>の文字列を明記してください。</dd>
+   <dt>このアプリを使って出力したPDFデータを、そのままブログやSNS上に公開してもいい？</dt><dd>ブログ内やSNSのキャプション（ツリーのコメント可）に<b>【漫画原案企画書：https://hisamatsu150ml.github.io/GANBARE_plotter/】</b>とご記載ください。<br>また、お手製の企画案を公開したことで不特定多数に意図せず利用されるなどのトラブルに、開発側は関与いたしません。公開におけるリスクは自己責任でお願いします。</dd>
+   <dt>このPDFデータでつくった企画を元に同人誌や商業作品を描いた場合は、開発への報告やクレジットを入れる必要がありますか？</dt><dd>企画書を元に執筆した作品などは、報告の必要はありません。（あなたの作品です！）<br>『出力した企画書のPDF』をそのまま原稿に使用した場合のみ、上記のURLクレジットを明記してください。</dd>
+</dl></div></section>
   <p class="hint" style="text-align:center">ガイド内の画面はサンプル入力の例です。</p>
   <button class="btn pri hwback" id="hwX2">企画書に戻る</button>
  </div>

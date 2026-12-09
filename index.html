@@ -342,6 +342,10 @@ main{max-width:860px;margin:auto;padding:24px max(4vw,16px) 80px}
 .sh-3 small{display:block;font-size:.8em;font-weight:700;color:#777;line-height:1.3}
 .sh-body{flex:1}
 .sh-row.grow{flex:1 1 auto}
+/* 舞台とサブキャラクターのように横に並ぶ表は、高さをそろえて行を均等に広げる（下に空白を残さない） */
+.sh-row.eqh>.sh-b{display:flex;flex-direction:column}
+.sh-row.eqh .sh-c{flex:1;display:flex;flex-direction:column}
+.sh-row.eqh .sh-t{flex:1;height:100%}
 .sh-row.grow>.sh-b{display:flex;flex-direction:column}
 .sh-row.grow .sh-c{flex:1}
 .sh-syn .sh-c{min-height:96px}
@@ -811,7 +815,7 @@ function sheetC(){
   +`<div class="sh-body">`
   +row(`repeat(${n},minmax(0,1fr))`,c.chars.map(card).join(''),'grow')
   +row('minmax(0,1fr) minmax(0,1.5fr)',box('舞台',`<table class="sh-t"><tr><th style="border-top:0;width:66px">時代</th><td style="border-top:0">${V(c.when)}</td></tr><tr><th>場所</th><td>${V(c.where)}</td></tr><tr><th>世界設定</th><td>${V(c.place)}</td></tr></table>`,1)
-     +box('サブキャラクター',`<table class="sh-t">${mobs.map((x,i)=>`<tr><th style="width:110px;${i?'':'border-top:0'}">${V(x.name)}${x.kana.trim()?`<br><span style="font-weight:400;font-size:.9em">${esc(x.kana)}</span>`:''}</th><td${i?'':' style="border-top:0"'}>${V(x.detail)}</td></tr>`).join('')}<tr><th style="width:110px${mobs.length?'':';border-top:0'}">その他</th><td${mobs.length?'':' style="border-top:0"'}>${J(c.extras,'、')}</td></tr></table>`,1))
+     +box('サブキャラクター',`<table class="sh-t">${mobs.map((x,i)=>`<tr><th style="width:110px;${i?'':'border-top:0'}">${V(x.name)}${x.kana.trim()?`<br><span style="font-weight:400;font-size:.9em">${esc(x.kana)}</span>`:''}</th><td${i?'':' style="border-top:0"'}>${V(x.detail)}</td></tr>`).join('')}<tr><th style="width:110px${mobs.length?'':';border-top:0'}">その他</th><td${mobs.length?'':' style="border-top:0"'}>${J(c.extras,'、')}</td></tr></table>`,1),'eqh')
   +row('minmax(0,1fr)',box('おおまかなあらすじ',V(c.synopsis)),'grow sh-syn')
   +row('minmax(0,1fr)',k.format==='読切'?box('台割構成',parts,1):box('話数構成',eps,1),'mv')
   +row('minmax(0,1fr)',box('作品メモ',V(c.memo)),'mv')

@@ -355,7 +355,9 @@ main{max-width:860px;margin:auto;padding:24px max(4vw,16px) 80px}
 .sh-t.sheps tfoot td,.sh-t.sheps tfoot th{border-top:1.5px solid var(--pk);font-weight:700;background:var(--pp)}
 .sh-t.sheps tfoot .tot td{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:900;color:var(--pr);font-size:1.15em}
 .sh-h2{display:flex;align-items:center;gap:12px;background:var(--phd);color:#fff;padding:14px 32px;background-image:radial-gradient(#ffffff38 1.6px,transparent 1.8px);background-size:8px 8px}
-.sh-h2 b{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:900;font-size:20px;flex:1;overflow-wrap:anywhere}
+.sh-h2t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.sh-h2t b{display:block;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;font-weight:900;font-size:20px;line-height:1.2;white-space:nowrap;overflow:hidden}
+.sh-h2t i{display:block;font-style:normal;font-weight:700;font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden}
 .sh-cont{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:900;font-size:16px;color:#fff;white-space:nowrap;border:2px solid #fff;border-radius:99px;padding:1px 14px;letter-spacing:.04em}
 .sh-h.haspg{padding-top:46px}
 .sh-pg1{position:absolute;top:12px;right:32px;z-index:2;background:#141414}
@@ -823,31 +825,14 @@ async function makePDF(){
   const sh=mk(curTab==='p2'?sheetC():sheetK());
   try{await document.fonts.ready;await new Promise(r=>setTimeout(r,150));await document.fonts.ready}catch(e){}
   const A4=1123,S=2,sheets=[sh];
-  /* 1枚に収まらないときは、決まった項目を2枚目へ送る（文字は縮めない） */
-  if(sh.scrollHeight>A4+2){
-    const mv=[...sh.querySelectorAll('.sh-row.mv')];
-    if(mv.length){
-      const ttl=sh.querySelector('.sh-title').textContent,typ=curTab==='p2'?'キャラ型':'企画型';
-      const p2=mk(`<div class="sh-h2"><span class="sh-tag r">${typ}</span><b>${esc(ttl)}</b><span class="sh-cont"></span></div><div class="sh-body"></div>`+foot(ttl));
-      const body=p2.querySelector('.sh-body');mv.forEach(e=>{e.classList.remove('grow');body.appendChild(e)});
-      sheets.push(p2);
-    }
-  }
-  if($('relInc')?.checked&&isPC()&&relMade()){
-    const img=await relImage(),last=sheets[sheets.length-1],body=last.querySelector('.sh-body');
-    body.insertAdjacentHTML('beforeend',relBlock(img));const blk=body.lastElementChild;
-    try{await blk.querySelector('img').decode()}catch(e){}
-    if(last.scrollHeight>A4+2){
-      blk.remove();const ttl=sh.querySelector('.sh-title').textContent,typ=curTab==='p2'?'キャラ型':'企画型';
-      const p3=mk(`<div class="sh-h2"><span class="sh-tag r">${typ}</span><b>${esc(ttl)}</b><span class="sh-cont"></span></div><div class="sh-body"></div>`+foot(ttl));
-      p3.querySelector('.sh-body').appendChild(blk);sheets.push(p3);
-    }
-  }
-  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});let firstPage=true;
-  const addPage=c=>{if(!firstPage)pdf.addPage();firstPage=false;pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',0,0,210,297)};
-  /* 先に全ページの切れ目を決めて、総ページ数を出す（2ページ以上になるなら、1ページ目のページ番号の場所を先に空けてから測る） */
-  if(sheets.length>1||sh.scrollHeight>A4+2){const hh=sh.querySelector('.sh-h');if(hh)hh.classList.add('haspg')}
-  const plans=sheets.map(one=>{
+  /* 2ページ目からの見出し：タイトルは1行に収まる大きさまで縮め、副題は2行目にタイトルの半分の大きさで入れる */
+  const typ=curTab==='p2'?'キャラ型':'企画型',ttl=sh.querySelector('.sh-title').textContent,subT=sh.querySelector('.sh-sub')?.textContent.trim()||'';
+  const hd2=()=>`<div class="sh-h2"><span class="sh-tag r">${typ}</span><div class="sh-h2t"><b>${esc(ttl)}</b>${subT?`<i>${esc(subT)}</i>`:''}</div><span class="sh-cont">00 / 00</span></div>`;
+  const fitH2=el=>{const b=el.querySelector('.sh-h2t b'),i=el.querySelector('.sh-h2t i');let f=20;b.style.fontSize=f+'px';
+    while(f>8&&b.scrollWidth>b.clientWidth+.5){f-=.5;b.style.fontSize=f+'px'}
+    if(i){let g=f/2;i.style.fontSize=g+'px';while(g>5&&i.scrollWidth>i.clientWidth+.5){g-=.5;i.style.fontSize=g+'px'}}};
+  const hs=mk(hd2());fitH2(hs);hs.style.minHeight='0';const HH=hs.querySelector('.sh-h2').offsetHeight;
+  const planSheet=one=>{
     const H=one.scrollHeight,fits=H<=A4+2,top=one.getBoundingClientRect().top;
     /* 切れ目にしてよいのは「段」の頭と、1列だけの段にある表の行（見出し行と1行目は除く） */
     const safe=[...one.querySelectorAll('.sh-row,.sh-catch')].map(e=>[e,6]);
@@ -856,10 +841,39 @@ async function makePDF(){
       row.querySelectorAll('.sh-t tfoot tr').forEach(tr=>safe.push([tr,1]))});
     const cuts=[...new Set(safe.map(([e,o])=>Math.round(e.getBoundingClientRect().top-top-o)))].filter(y=>y>0).sort((a,b)=>a-b);cuts.push(H);
     const parts=[];let s=0,first=true;
-    while(s<H-1){const pad=first?0:36,lim=s+A4-pad-24;if(!first&&H-s<70)break;let e=fits?H:(cuts.filter(y=>y>s+40&&y<=lim).pop()||Math.min(lim,H));if(H-e<70&&H-s<=A4-pad)e=H;
+    while(s<H-1){const pad=first?0:HH+16,lim=s+A4-pad-24;if(!first&&H-s<70)break;let e=fits?H:(cuts.filter(y=>y>s+40&&y<=lim).pop()||Math.min(lim,H));if(H-e<70&&H-s<=A4-pad)e=H;
       parts.push({s,h:Math.min(e-s,A4),pad,first});s=e;first=false}
-    return {one,parts};
-  });
+    return parts;
+  };
+  /* 相関図を付ける場合は、最後の項目として足しておく */
+  const body0=sh.querySelector('.sh-body');
+  if($('relInc')?.checked&&isPC()&&relMade()){
+    const img=await relImage();body0.insertAdjacentHTML('beforeend',relBlock(img));
+    try{await body0.lastElementChild.querySelector('img').decode()}catch(e){}
+  }
+  /* 1枚に収まらないときは、項目のまとまりを上から順に詰めていく。
+     そのページに入りきる項目は分けずに置き、入りきらない項目は丸ごと次のページへ送る。
+     1ページより大きい項目だけは、あとで表の行の区切りで分ける。文字は縮めない。 */
+  if(sh.scrollHeight>A4+2){
+    sh.querySelector('.sh-h')?.classList.add('haspg');
+    const blocks=[...body0.children];blocks.forEach(b=>b.remove());
+    let cur=sh;
+    for(const b of blocks){
+      let body=cur.querySelector('.sh-body');const big=cur.scrollHeight>A4+2,before=big?planSheet(cur).length:1;body.appendChild(b);
+      /* 1ページより大きい項目のあとでも、最後のページの空きに入るならそのまま続けて置く */
+      if(big&&planSheet(cur).length===before)continue;
+      if(cur.scrollHeight>A4+2&&body.children.length>1){
+        b.remove();b.classList.remove('grow');
+        cur=mk(hd2()+`<div class="sh-body"></div>`+foot(ttl));fitH2(cur);
+        sheets.push(cur);cur.querySelector('.sh-body').appendChild(b);
+      }
+    }
+  }
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});let firstPage=true;
+  const addPage=c=>{if(!firstPage)pdf.addPage();firstPage=false;pdf.addImage(c.toDataURL('image/jpeg',0.93),'JPEG',0,0,210,297)};
+  /* 先に全ページの切れ目を決めて、総ページ数を出す（2ページ以上になるなら、1ページ目のページ番号の場所を先に空けてから測る） */
+  if(sheets.length>1||sh.scrollHeight>A4+2){const hh=sh.querySelector('.sh-h');if(hh)hh.classList.add('haspg')}
+  const plans=sheets.map(one=>({one,parts:planSheet(one)}));
   const N=plans.reduce((t,p)=>t+p.parts.length,0);let no=0;
   if(N<=1)sh.querySelector('.sh-h')?.classList.remove('haspg');
   if(N>1)plans.forEach((p,i)=>{const pg=no+1;no+=p.parts.length;
@@ -872,7 +886,7 @@ async function makePDF(){
     for(const pt of parts){no++;
       const pc=document.createElement('canvas');pc.width=794*S;pc.height=A4*S;const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pc.width,pc.height);
       g.drawImage(cv,0,pt.s*SS,794*SS,pt.h*SS,0,pt.pad*S,794*S,pt.h*S);
-      if(!pt.first&&N>1){g.fillStyle='#141414';g.font=`900 ${16*S}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`;g.textAlign='right';g.textBaseline='middle';g.fillText(`${no} / ${N}`,(794-32)*S,18*S)}
+      if(!pt.first){hs.querySelector('.sh-cont').textContent=`${no} / ${N}`;const hc=await html2canvas(hs.querySelector('.sh-h2'),{scale:S,backgroundColor:null,logging:false});g.drawImage(hc,0,0,794*S,HH*S)}
       addPage(pc)}
   }
   host.remove();return pdf.output('blob');
@@ -1166,7 +1180,7 @@ async function relImage(){
   if(ps.length){x0=Math.max(0,Math.min(...ps.map(([,p])=>p.x))-120);x1=Math.min(RF.w,Math.max(...ps.map(([,p])=>p.x))+120);y0=Math.max(0,Math.min(...ps.map(([,p])=>p.y))-70);y1=Math.min(RF.h,Math.max(...ps.map(([,p])=>p.y))+70)}
   R.groups.forEach(g=>{x0=Math.max(0,Math.min(x0,g.x-10));y0=Math.max(0,Math.min(y0,g.y-34));x1=Math.min(RF.w,Math.max(x1,g.x+g.w+10));y1=Math.min(RF.h,Math.max(y1,g.y+g.h+10))});
   const wasG=relG;relG=null;relGroups();
-  const full=await html2canvas(F,{scale:2,backgroundColor:'#ffffff',logging:false,onclone:d=>{d.documentElement.dataset.cm='paper';const st=d.createElement('style');st.textContent=[['0','20,20,20'],['1','217,43,28'],['2','31,79,184'],['3','47,143,78']].map(([i,c])=>`.rgp.rg${i}{background:rgba(${c},.13)!important;border-color:rgba(${c},.35)!important}`).join('')+'.rn.cus{background:#e6ebf6!important;color:#1b3b7e!important}.rgl .ph,.rgh{display:none}';d.head.appendChild(st)},scrollX:0,scrollY:0});
+  const full=await html2canvas(F,{scale:2,backgroundColor:'#ffffff',logging:false,onclone:d=>{d.documentElement.dataset.cm='paper';d.querySelectorAll('.rn .ph').forEach(e=>e.textContent='（名前なし）');const st=d.createElement('style');st.textContent=[['0','20,20,20'],['1','217,43,28'],['2','31,79,184'],['3','47,143,78']].map(([i,c])=>`.rgp.rg${i}{background:rgba(${c},.13)!important;border-color:rgba(${c},.35)!important}`).join('')+'.rn.cus{background:#e6ebf6!important;color:#1b3b7e!important}.rgl .ph,.rgh{display:none}';d.head.appendChild(st)},scrollX:0,scrollY:0});
   const cv=document.createElement('canvas'),k2=2*relK;cv.width=Math.max(1,Math.round((x1-x0)*k2));cv.height=Math.max(1,Math.round((y1-y0)*k2));const cg=cv.getContext('2d');cg.fillStyle='#fff';cg.fillRect(0,0,cv.width,cv.height);cg.drawImage(full,Math.round(x0*k2),Math.round(y0*k2),cv.width,cv.height,0,0,cv.width,cv.height);
   relSel=wasSel;relEdge=wasEdge;relG=wasG;if(hid){P.hidden=true;P.style.cssText=''}renderRel();return cv.toDataURL('image/png');
 }

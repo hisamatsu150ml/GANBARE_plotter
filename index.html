@@ -366,6 +366,7 @@ main{max-width:860px;margin:auto;padding:24px max(4vw,16px) 24px}
 .sh-3 small{display:block;font-size:.8em;font-weight:700;color:#777;line-height:1.3}
 .sh-body{flex:1}
 .sh-row.grow{flex:1 1 auto}
+.sh-t [data-f]{border-top:0}
 /* 舞台とサブキャラクターのように横に並ぶ表は、高さをそろえて行を均等に広げる（下に空白を残さない） */
 .sh-row.eqh>.sh-b{display:flex;flex-direction:column}
 .sh-row.eqh .sh-c{flex:1;display:flex;flex-direction:column}
@@ -484,15 +485,16 @@ main{max-width:860px;margin:auto;padding:24px max(4vw,16px) 24px}
    <figure class="shot"><img src="howto/7-eps.jpg" alt="各話の入力欄とページ数の合計表示" loading="lazy"><figcaption>全6話・合計ページ数の例</figcaption></figure></section>
 
   <section class="st wide" id="hw7"><div><h3><i>7</i>保存と書き出し</h3>
-   <ul><li><kbd>PDFで保存</kbd> A4サイズの表形式PDFを作ります（数秒かかります）。本文は印刷しても読みやすい10.5pt以上。1枚に収まらないときは、企画型はあらすじ、キャラ型は話数（台割）構成と作品メモを2枚目に分けます。ファイル名は「タイトル_企画型【企画書】.pdf」のようになります。</li>
+   <ul><li><kbd>PDFで保存</kbd> A4サイズの表形式PDFを作ります（数秒かかります）。本文は印刷しても読みやすい10.5pt以上。項目は上から順につめて並べ、そのページに入りきらない項目は分けずに丸ごと次のページへ送ります（1ページより長い表だけは行の区切りで続けます）。2ページ目以降にもタイトル入りの見出しと右上のページ番号が入ります。ファイル名は「タイトル_企画型【企画書】.pdf」のようになります。</li>
    <li><kbd>企画型出力見本</kbd>／<kbd>キャラ型出力見本</kbd> PDFがどんな見た目になるか、見本をその場で確認できます。</li>
    <li><kbd>テキストで保存</kbd> .txtファイルで保存します。メールに貼ったり、別のソフトで清書するときに。</li>
    <li>相関図タブの<kbd>相関図のみPDF出力</kbd>で、相関図だけのPDFを保存できます。</li>
-   <li><b>相関図をPDF出力に含める</b>（PC版）にチェックすると、作ってある相関図（図のみ）を企画型・キャラ型のPDFの最後に付けます。入りきらないときは別のページになります。</li>
+   <li><b>相関図をPDF出力に含める</b>（PC版）にチェックすると、作ってある相関図（図のみ）を企画型・キャラ型のPDFの最後に付けます。あと少しで入りきるときは少し縮めて同じページに収め、それ以上はみ出すときは次のページになります。</li>
    <li><kbd>コピー用に表示</kbd> 全文を画面に出して、そのままコピーできます。</li>
    <li><kbd>バックアップ</kbd> 保存してある<b>すべての企画書</b>を1つのファイル（.json）にまとめて保存します。</li>
    <li><kbd>復元</kbd> バックアップファイルを選ぶと、企画書を読み込み直せます。別の端末やブラウザに引っ越すときにも使えます。</li>
-   <li>どれも<b>いま開いているタブの型</b>で書き出します。空欄の項目はPDFでは「（未記入）」と入ります。</li></ul></div></section>
+   <li>どれも<b>いま開いているタブの型</b>で書き出します。</li>
+   <li><b>PDFには記入した項目だけが出ます。</b>空欄の項目は、見出しごと（表の行ごと）載りません。ただし、企画型の<b>想定読者（男女比のゲージと年齢層）</b>と<b>いつ・どこで</b>、キャラ型の<b>時代・場所</b>は、初期値のままでも必ず載ります。タイトルが空欄のときは「（タイトル未定）」と入ります。</li></ul></div></section>
 
   <section class="st wide" id="hw8"><div><h3><i>8</i>よくある質問</h3>
    <dl class="faq"><dt>書いた内容はどこに保存されますか？</dt><dd>いま使っているブラウザの中にだけ保存され、どこにも送信されません。そのため、別の端末や別のブラウザでは続きを開けません。ブラウザの「閲覧データの削除」やシークレットモードでは消えてしまうので、ときどき「バックアップ」でファイルに保存しておき、別の端末やブラウザでは「復元」で読み込んでください。</dd>
@@ -573,7 +575,7 @@ function make(k){const id=newId();store[id]={id,updated:0,k:k||blank()};return i
 /* 話数は6話まで、台割は第4部で固定、一人称などは1案だけ */
 function capC(c){if(Array.isArray(c.eps))c.eps=c.eps.slice(0,6);if(Array.isArray(c.parts)){c.parts=c.parts.slice(0,4);while(c.parts.length<4)c.parts.push({t:'',p:''})}
   (c.chars||[]).forEach(x=>{if(!x)return;for(const f of ['fp','sp','call'])x[f]=[(Array.isArray(x[f])?x[f]:[]).find(v=>String(v).trim())||''];})}
-function fix(p){const b=blank();p.k=Object.assign(b,p.k||{});p.k.rel=cleanRel(p.k.rel);p.k.c=Object.assign(blankC(),p.k.c||{});capC(p.k.c);return p}
+function fix(p){const b=blank();p.k=Object.assign(b,p.k||{});for(const[o,f,d]of[[p.k,'when','現代'],[p.k,'whereSel','日本']])if(!o[f])o[f]=d;p.k.rel=cleanRel(p.k.rel);p.k.c=Object.assign(blankC(),p.k.c||{});if(!p.k.c.when)p.k.c.when='現代';if(!p.k.c.where)p.k.c.where='日本';capC(p.k.c);return p}
 Object.values(store).forEach(fix);
 const ids=()=>Object.keys(store).sort((a,b)=>(store[b].updated||0)-(store[a].updated||0));
 cur=ids()[0]||make();
@@ -765,7 +767,7 @@ function toText(){
   h('連載中想定読者');L.push(rd(k.serial));
   h('販売時想定購入者');L.push(rd(k.buyer));
   h('読者履修済み想定作品');f(k.works).forEach(s=>L.push('・'+s));
-  h('企画詳細');L.push('いつ：'+k.when,'どこで：'+k.whereSel+(k.where?'／'+k.where:''),'誰が：'+k.who);
+  h('企画詳細');L.push('いつ：'+k.when,'どこで：'+[k.whereSel,k.where].filter(x=>String(x||'').trim()).join('／'),'誰が：'+k.who);
   f(k.why).forEach(s=>L.push('なんのために：'+s));f(k.what).forEach(s=>L.push('なにをしたか：'+s));if(k.yobi.trim())L.push('予備情報：'+k.yobi);
   h('大テーマ');L.push(k.big);h('小テーマ');L.push(k.small);
   h('ジャンル');L.push(f([k.genreCat,...k.genres]).join('／'));
@@ -814,48 +816,64 @@ const ymd=()=>{const d=new Date();return `${d.getFullYear()}.${d.getMonth()+1}.$
 const box=(l,c,np)=>`<div class="sh-b"><div class="sh-l">${l}</div><div class="sh-c${np?' np':''}">${c}</div></div>`;
 const row=(cols,html,cl)=>`<div class="sh-row ${cl||''}" style="grid-template-columns:${cols}">${html}</div>`;
 const age=a=>String(a||'').trim()?esc(a)+(/[才歳?？不明齢]/.test(a)?'':'才'):'';
+/* PDFは記入した項目だけを出す（未記入の項目は行ごと・枠ごと出さない）。想定読者のゲージと年齢層、いつ・どこで、時代・場所は初期値でも出す */
+const has=v=>Array.isArray(v)?FL(v).length>0:String(v??'').trim()!=='';
+const TB=(rows,cls)=>{rows=rows.filter(Boolean);return rows.length?`<table class="sh-t${cls?' '+cls:''}">${rows.map((r,i)=>r.replace(/<(th|td)(?=[ >])/g,(m,t)=>i?m:`<${t} data-f`)).join('')}</table>`:''};
+const TR=(l,v,w)=>has(v)?`<tr><th${w?` style="width:${w}px"`:''}>${l}</th><td>${Array.isArray(v)?FL(v).map(esc).join('<br>'):esc(String(v).trim())}</td></tr>`:'';
+const ROW=(items,cl)=>{items=items.filter(x=>x&&x[1]);return items.length?row(items.map(x=>`minmax(0,${x[0]}fr)`).join(' '),items.map(x=>x[1]).join(''),cl):''};
 function head(typ,title,sub,alt,k,extra){
+  const meta=[['作家名',k.author],['連絡先',k.email],['想定レーベル',k.labels]].filter(x=>has(x[1])).map(x=>`<tr><th>${x[0]}</th><td>${Array.isArray(x[1])?FL(x[1]).map(esc).join('<br>'):esc(String(x[1]).trim())}</td></tr>`).join('');
   return `<div class="sh-h"><div class="sh-tone"></div><div class="sh-hl"><div class="sh-tags"><span class="sh-tag r">${typ}</span>${k.format?`<span class="sh-tag">${esc(k.format)}</span>`:''}${extra||''}</div>
   <div class="sh-title">${String(title||'').trim()?esc(title):'（タイトル未定）'}</div>${sub}${alt}</div>
-  <div class="sh-hr"><table class="sh-meta"><tr><th>作家名</th><td>${V(k.author)}</td></tr><tr><th>連絡先</th><td>${V(k.email)}</td></tr><tr><th>想定レーベル</th><td>${J(k.labels,'<br>')}</td></tr><tr><th>作成日</th><td>${ymd()}</td></tr></table></div></div>`;
+  <div class="sh-hr"><table class="sh-meta">${meta}<tr><th>作成日</th><td>${ymd()}</td></tr></table></div></div>`;
 }
 const foot=t=>`<div class="sh-f"><span><b>漫画 原案企画書</b>　${esc(t)}</span><span>CONFIDENTIAL</span></div>`;
 function gaugeP(l,g){const m=g.male,w=100-m;return `<div class="sh-g"><div class="sh-gl"><b>${l}</b><span>${g.min}〜${g.max}${g.max==80?'+':''}才</span></div><div class="sh-gb"><i style="width:${m}%">${m>=16?'男性 '+m+'%':''}</i><em>${w>=16?'女性 '+w+'%':''}</em></div></div>`}
 function sheetK(){
   const k=K(),t=FL(k.titles);
   const genre=[k.genreCat,...FL(k.genres)].filter(Boolean);
-  const chars=k.chars.filter(c=>c.name.trim()||c.detail.trim());
+  const chars=k.chars.filter(c=>has(c.name)||has(c.kana)||has(c.age)||has(c.detail));
+  const theme=TB([TR('大テーマ',k.big,82),TR('小テーマ',k.small)]);
+  const where=[k.whereSel||'日本',k.where].map(x=>String(x||'').trim()).filter(Boolean).join('／');
+  const det=TB([TR('いつ',k.when||'現代',96),TR('どこで',where),TR('誰が',k.who),TR('なんのために',k.why),TR('なにをしたか',k.what),TR('予備情報',k.yobi)]);
+  const works=FL(k.works);
   return head('企画型',t[0],'',t.length>1?`<div class="sh-alt">別案：${t.slice(1).map(esc).join('　／　')}</div>`:'',k,genre.length?`<span class="sh-tag">${genre.map(esc).join(' × ')}</span>`:'')
   +(k.catch.trim()?`<div class="sh-catch">${esc(k.catch)}</div>`:'')
   +`<div class="sh-body">`
-  +row('minmax(0,1.6fr) minmax(0,1fr)',box('企画概要',V(k.overview))+box('テーマ',`<table class="sh-t" style="margin:-6px -10px -8px;width:calc(100% + 20px)"><tr><th style="border-top:0;width:82px">大テーマ</th><td style="border-top:0">${V(k.big)}</td></tr><tr><th>小テーマ</th><td>${V(k.small)}</td></tr></table>`))
-  +row('minmax(0,1fr)',box('作品のウリ',V(k.selling)))
-  +row('minmax(0,1fr) minmax(0,1fr)',box('想定読者',gaugeP('連載中に追いかける層',k.serial)+gaugeP('単行本を買う層',k.buyer))+box('読者履修済み想定作品',FL(k.works).length?`<ul class="sh-list">${FL(k.works).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:NIL))
-  +row('minmax(0,1fr)',box('企画詳細',`<table class="sh-t"><tr><th style="border-top:0;width:96px">いつ</th><td style="border-top:0">${V(k.when)}</td><th style="border-top:0;width:70px">どこで</th><td style="border-top:0">${esc(k.whereSel)}${k.where.trim()?'／'+esc(k.where):''}</td></tr>
-     <tr><th>誰が</th><td colspan="3">${V(k.who)}</td></tr><tr><th>なんのために</th><td colspan="3">${J(k.why,'<br>')}</td></tr><tr><th>なにをしたか</th><td colspan="3">${J(k.what,'<br>')}</td></tr><tr><th>予備情報</th><td colspan="3">${V(k.yobi)}</td></tr></table>`,1))
-  +row('minmax(0,1fr)',box('キャラクター',`<table class="sh-t"><thead><tr><th style="width:150px">名前</th><th style="width:56px">年齢</th><th>詳細</th></tr></thead>${chars.length?chars.map(c=>`<tr><td>${k.chars.indexOf(c)===0?'<span class="sh-role">主人公</span><br>':''}<b>${V(c.name)}</b>${c.kana.trim()?`<br><span style="font-size:.88em;color:#555">${esc(c.kana)}</span>`:''}</td><td>${age(c.age)||NIL}</td><td>${V(c.detail)}</td></tr>`).join(''):`<tr><td colspan="3">${NIL}</td></tr>`}</table>`,1))
-  +row('minmax(0,1fr)',box('あらすじ',`<div class="sh-big">${V(k.synopsis)}</div>`),'grow sh-syn mv')
+  +ROW([[1.6,has(k.overview)&&box('企画概要',esc(k.overview.trim()))],[1,theme&&box('テーマ',theme.replace('<table class="sh-t"','<table class="sh-t" style="margin:-6px -10px -8px;width:calc(100% + 20px)"'))]])
+  +ROW([[1,has(k.selling)&&box('作品のウリ',esc(k.selling.trim()))]])
+  +ROW([[1,box('想定読者',gaugeP('連載中に追いかける層',k.serial)+gaugeP('単行本を買う層',k.buyer))],[1,works.length&&box('読者履修済み想定作品',`<ul class="sh-list">${works.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`)]])
+  +ROW([[1,det&&box('企画詳細',det,1)]])
+  +ROW([[1,chars.length&&box('キャラクター',`<table class="sh-t"><thead><tr><th style="width:150px">名前</th><th style="width:56px">年齢</th><th>詳細</th></tr></thead>${chars.map(c=>`<tr><td>${k.chars.indexOf(c)===0?'<span class="sh-role">主人公</span><br>':''}${has(c.name)?`<b>${esc(c.name.trim())}</b>`:''}${c.kana.trim()?`${has(c.name)?'<br>':''}<span style="font-size:.88em;color:#555">${esc(c.kana)}</span>`:''}</td><td>${age(c.age)}</td><td>${has(c.detail)?esc(c.detail.trim()):''}</td></tr>`).join('')}</table>`,1)]])
+  +ROW([[1,has(k.synopsis)&&box('あらすじ',`<div class="sh-big">${esc(k.synopsis.trim())}</div>`)]],'grow sh-syn mv')
   +`</div>`+foot(t[0]||'');
 }
 function sheetC(){
-  const k=K(),c=k.c,n=c.chars.length;
-  const card=x=>`<div class="sh-cc"><div class="sh-cch${x.tags.includes('主人公')?' hero':''}">${x.tags.map(t=>`<span class="sh-role">${esc(t)}</span>`).join('')}<div class="sh-cnl"><span class="sh-cn">${V(x.name)}</span>${x.kana.trim()?`<span class="sh-ck">${esc(x.kana)}</span>`:''}${x.age.trim()?`<span class="sh-ca">（${esc(x.age.trim().replace(/\s*[才歳]$/,''))}）</span>`:''}</div></div>
-    <table class="sh-t"><tr><th style="border-top:0">容姿</th><td style="border-top:0">${J(x.look,'、')}</td></tr><tr><th>性格</th><td>${J(x.pers,'、')}</td></tr></table><table class="sh-t sh-3"><tr><td><small>一人称</small>${J(x.fp,'、')}</td><td><small>二人称</small>${J(x.sp,'、')}</td><td><small>呼び方</small>${J(x.call,'、')}</td></tr></table>
-    <div class="sh-cd">${V(x.detail)}</div></div>`;
-  const pg=c.eps.map(e=>parseInt(e.p)||0),sm=a=>a.reduce((s,v)=>s+v,0),m=pg.length,u=(m===10||m===15)?5:(m===12||m===18)?6:0;
-  const sub='';
-  const ppg=c.parts.map(e=>parseInt(e.p)||0);
-  const parts=`<table class="sh-t sheps pts">${c.parts.map((e,i)=>`<tr><th${i?'':' style="border-top:0"'}>第${i+1}部</th><td${i?'':' style="border-top:0"'}>${V(e.t)}</td><td class="p"${i?'':' style="border-top:0"'}>${ppg[i]?ppg[i]+'P':NIL}</td></tr>`).join('')}<tfoot><tr class="tot"><th>合計</th><td>全${ppg.length}部</td><td class="p">${sm(ppg)}P</td></tr></tfoot></table>`;
-  const eps=`<table class="sh-t sheps">${c.eps.map((e,i)=>`<tr><th${i?'':' style="border-top:0"'}>${i+1}話</th><td${i?'':' style="border-top:0"'}>${V(e.t)}</td><td class="p"${i?'':' style="border-top:0"'}>${pg[i]?pg[i]+'P':NIL}</td></tr>`).join('')}<tfoot>${sub}<tr class="tot"><th>合計</th><td>全${m}話</td><td class="p">${sm(pg)}P</td></tr></tfoot></table>`;
-  const mobs=c.mobs.filter(x=>x.name.trim()||x.detail.trim());
+  const k=K(),c=k.c;
+  const filled=x=>['name','kana','age','look','pers','fp','sp','call','detail'].some(f=>has(x[f]));
+  const chars=c.chars.filter(filled),n=chars.length;
+  const card=x=>{const nm=[has(x.name)&&`<span class="sh-cn">${esc(x.name.trim())}</span>`,has(x.kana)&&`<span class="sh-ck">${esc(x.kana.trim())}</span>`,has(x.age)&&`<span class="sh-ca">（${esc(x.age.trim().replace(/\s*[才歳]$/,''))}）</span>`].filter(Boolean).join('');
+    const lp=TB([TR('容姿',x.look).replace('<br>','、'),TR('性格',x.pers)].map(r=>r.replace(/<br>/g,'、')));
+    const cs=[['一人称',x.fp],['二人称',x.sp],['呼び方',x.call]].filter(y=>has(y[1]));
+    return `<div class="sh-cc"><div class="sh-cch${x.tags.includes('主人公')?' hero':''}">${x.tags.map(t=>`<span class="sh-role">${esc(t)}</span>`).join('')}${nm?`<div class="sh-cnl">${nm}</div>`:''}</div>
+    ${lp}${cs.length?`<table class="sh-t sh-3"><tr>${cs.map(y=>`<td><small>${y[0]}</small>${FL(y[1]).map(esc).join('、')}</td>`).join('')}</tr></table>`:''}
+    ${has(x.detail)?`<div class="sh-cd">${esc(x.detail.trim())}</div>`:''}</div>`};
+  const sm=a=>a.reduce((s,v)=>s+v,0);
+  const plan=(list,lab,unit)=>{const rows=list.map((e,i)=>({i,t:String(e.t||'').trim(),p:parseInt(e.p)||0})).filter(e=>e.t||e.p);if(!rows.length)return '';
+    const last=rows[rows.length-1].i+1;
+    return `<table class="sh-t sheps${unit==='部'?' pts':''}">${rows.map((e,j)=>`<tr><th${j?'':' style="border-top:0"'}>${lab(e.i)}</th><td${j?'':' style="border-top:0"'}>${esc(e.t)}</td><td class="p"${j?'':' style="border-top:0"'}>${e.p?e.p+'P':''}</td></tr>`).join('')}<tfoot><tr class="tot"><th>合計</th><td>全${last}${unit}</td><td class="p">${sm(rows.map(e=>e.p))}P</td></tr></tfoot></table>`};
+  const parts=plan(c.parts,i=>`第${i+1}部`,'部'),eps=plan(c.eps,i=>`${i+1}話`,'話');
+  const mobs=c.mobs.filter(x=>has(x.name)||has(x.kana)||has(x.detail));
+  const stage=TB([TR('時代',c.when||'現代',66),TR('場所',c.where||'日本'),TR('世界設定',c.place)]);
+  const subs=TB([...mobs.map(x=>`<tr><th style="width:110px">${has(x.name)?esc(x.name.trim()):''}${x.kana.trim()?`${has(x.name)?'<br>':''}<span style="font-weight:400;font-size:.9em">${esc(x.kana)}</span>`:''}</th><td>${has(x.detail)?esc(x.detail.trim()):''}</td></tr>`),has(c.extras)?`<tr><th style="width:110px">その他</th><td>${FL(c.extras).map(esc).join('、')}</td></tr>`:'']);
+  const plTbl=k.format==='読切'?parts:eps;
   return head('キャラ型',c.title,c.subtitle.trim()?`<div class="sh-sub">〜${esc(c.subtitle)}〜</div>`:'','',k,c.genre?`<span class="sh-tag">${esc(c.genre)}</span>`:'')
   +`<div class="sh-body">`
-  +row(`repeat(${n},minmax(0,1fr))`,c.chars.map(card).join(''),'grow')
-  +row('minmax(0,1fr) minmax(0,1.5fr)',box('舞台',`<table class="sh-t"><tr><th style="border-top:0;width:66px">時代</th><td style="border-top:0">${V(c.when)}</td></tr><tr><th>場所</th><td>${V(c.where)}</td></tr><tr><th>世界設定</th><td>${V(c.place)}</td></tr></table>`,1)
-     +box('サブキャラクター',`<table class="sh-t">${mobs.map((x,i)=>`<tr><th style="width:110px;${i?'':'border-top:0'}">${V(x.name)}${x.kana.trim()?`<br><span style="font-weight:400;font-size:.9em">${esc(x.kana)}</span>`:''}</th><td${i?'':' style="border-top:0"'}>${V(x.detail)}</td></tr>`).join('')}<tr><th style="width:110px${mobs.length?'':';border-top:0'}">その他</th><td${mobs.length?'':' style="border-top:0"'}>${J(c.extras,'、')}</td></tr></table>`,1),'eqh')
-  +row('minmax(0,1fr)',box('おおまかなあらすじ',V(c.synopsis)),'grow sh-syn')
-  +row('minmax(0,1fr)',k.format==='読切'?box('台割構成',parts,1):box('話数構成',eps,1),'mv')
-  +row('minmax(0,1fr)',box('作品メモ',V(c.memo)),'mv')
+  +(n?row(`repeat(${n},minmax(0,1fr))`,chars.map(card).join('')):'')
+  +ROW([[1,stage&&box('舞台',stage,1)],[1.5,subs&&box('サブキャラクター',subs,1)]],'eqh')
+  +ROW([[1,has(c.synopsis)&&box('おおまかなあらすじ',esc(c.synopsis.trim()))]],'grow sh-syn')
+  +ROW([[1,plTbl&&box(k.format==='読切'?'台割構成':'話数構成',plTbl,1)]],'mv')
+  +ROW([[1,has(c.memo)&&box('作品メモ',esc(c.memo.trim()))]],'mv')
   +`</div>`+foot(c.title||nameOf(store[cur]));
 }
 async function makePDF(){
